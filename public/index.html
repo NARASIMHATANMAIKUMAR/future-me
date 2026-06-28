@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FutureMe - Talk to the person you're becoming</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #0B0F19;
+            --surface: #121826;
+            --card: #1A2234;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0AEC0;
+            --blue: #4285F4;
+            --purple: #A855F7;
+            --cyan: #06B6D4;
+            --indigo: #6366F1;
+            --gradient-main: linear-gradient(135deg, var(--blue), var(--purple), var(--cyan), var(--indigo));
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Background Effects */
+        .mesh-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            background: radial-gradient(circle at 20% 30%, rgba(66, 133, 244, 0.15), transparent 40%),
+                        radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.15), transparent 40%),
+                        radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.1), transparent 50%);
+            filter: blur(60px);
+            animation: meshMorph 20s infinite alternate ease-in-out;
+        }
+
+        @keyframes meshMorph {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.1) translate(3%, 5%); }
+            100% { transform: scale(0.9) translate(-3%, -5%); }
+        }
+
+        .aurora {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.5;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.05) 0%, transparent 100%);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--card);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Global Reusable Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .gradient-text {
+            background: var(--gradient-main);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 8s infinite linear;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.8rem;
+            border-radius: 9999px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-main);
+            background-size: 200% 200%;
+            color: white;
+            border: none;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-position: right center;
+            box-shadow: 0 4px 30px rgba(168, 85, 247, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        /* Navbar */
+        .navbar-wrapper {
+            position: fixed;
+            top: 1.5rem;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            padding: 0 1rem;
+        }
+
+        .navbar {
+            background: rgba(18, 24, 38, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 9999px;
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1000px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: white;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding-top: 180px;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+            max-width: 540px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        /* Futuristic AI Visual (Hero Right) */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+        }
+
+        .sphere-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+        }
+
+        .sphere-core {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-main);
+            border-radius: 50%;
+            filter: blur(20px);
+            opacity: 0.6;
+            animation: pulseCore 4s infinite alternate ease-in-out;
+        }
+
+        .sphere-orbit {
+            position: absolute;
+            top: -10%; left: -10%; width: 120%; height: 120%;
+            border: 1px dashed rgba(255,255,255,0.15);
+            border-radius: 50%;
+            animation: spin 20s linear infinite;
+        }
+
+        .sphere-orbit-2 {
+            position: absolute;
+            top: -20%; left: -20%; width: 140%; height: 140%;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 50%;
+            animation: spin 35s linear infinite reverse;
+        }
+
+        .floating-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 15px var(--cyan);
+        }
+
+        @keyframes pulseCore {
+            0% { transform: scale(0.9); opacity: 0.5; filter: blur(25px); }
+            100% { transform: scale(1.1); opacity: 0.8; filter: blur(15px); }
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* AI Generation Flow */
+        .flow-section {
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 3rem;
+            letter-spacing: -0.02em;
+        }
+
+        .flow-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .flow-step {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+            width: 180px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .flow-step:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .flow-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: var(--cyan);
+        }
+
+        .flow-step:nth-child(3) .flow-icon { color: var(--purple); }
+        .flow-step:nth-child(5) .flow-icon { color: var(--blue); }
+        .flow-step:nth-child(7) .flow-icon { color: var(--indigo); }
+
+        .flow-step h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-step p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .flow-connector {
+            flex-grow: 1;
+            height: 2px;
+            background: rgba(255,255,255,0.05);
+            position: relative;
+            margin: 0 -10px;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .flow-connector::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            animation: flowPass 2s infinite linear;
+        }
+
+        @keyframes flowPass {
+            100% { left: 100%; }
+        }
+
+        /* Dual Column Split Preview Layout */
+        .preview-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+
+        /* User Input Preview */
+        .preview-card {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            position: relative;
+            min-height: 480px;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 0.75rem;
+            padding: 1.2rem 1rem 0.5rem;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-label {
+            position: absolute;
+            left: 1rem;
+            top: 0.9rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus ~ .form-label,
+        .form-input:not(:placeholder-shown) ~ .form-label {
+            top: 0.3rem;
+            font-size: 0.75rem;
+            color: var(--cyan);
+        }
+
+        .form-input:focus {
+            border-color: transparent;
+            background: rgba(255,255,255,0.04);
+            box-shadow: 0 0 0 1px var(--cyan), 0 0 15px rgba(6, 182, 212, 0.15);
+        }
+
+        /* Chat Preview */
+        .chat-card {
+            background: #111622;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 1.5rem;
+            height: 520px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .chat-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            overflow-y: auto;
+        }
+
+        .message {
+            display: flex;
+            gap: 1rem;
+            max-width: 85%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message.user .message-content {
+            background: rgba(99, 102, 241, 0.1);
+            border-color: rgba(99, 102, 241, 0.2);
+            border-radius: 1.25rem 0 1.25rem 1.25rem;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gradient-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--indigo);
+        }
+
+        .message-content {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 0.85rem 1.1rem;
+            border-radius: 0 1.25rem 1.25rem 1.25rem;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .message.system .message-content {
+            border-left: 2px solid var(--purple);
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: var(--text-secondary);
+            border-radius: 50%;
+            margin-right: 3px;
+            animation: chatBounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(2) { animation-delay: .2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: .4s; }
+
+        @keyframes chatBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* Features Section */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 1.25rem;
+            padding: 2.2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(800px circle at var(--x, 0px) var(--y, 0px), rgba(255,255,255,0.06), transparent 40%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.12);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            color: var(--indigo);
+        }
+
+        .feature-card:hover .feature-icon {
+            color: white;
+            background: var(--gradient-main);
+        }
+
+        .feature-card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* Future Snapshot */
+        .snapshot-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .snapshot-card {
+            background: linear-gradient(145deg, var(--surface), #151d2f);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 2rem;
+            padding: 3rem;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        .snapshot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding-bottom: 1.5rem;
+        }
+
+        .snapshot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            padding: 1.5rem;
+            border-radius: 1rem;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .progress-bar-wrapper {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--gradient-main);
+            border-radius: 9999px;
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background: rgba(26, 34, 52, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .testimonial-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            font-style: italic;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #2A364F;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        .profile-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .profile-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .stars {
+            color: #FBBF24;
+            display: flex;
+            gap: 2px;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Final CTA */
+        .cta-section {
+            text-align: center;
+            padding: 120px 0;
+        }
+
+        .cta-card {
+            background: relative;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+            border-radius: 2.5rem;
+            overflow: hidden;
+        }
+
+        .cta-card h2 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+        }
+
+        .cta-card p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 3rem 0;
+            background: #080B13;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-copyright {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        /* Result tabs style rules */
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+        }
+        .tab-btn.active {
+            background: var(--gradient-main);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+        }
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Responsive adjustments */
+        @media (max-width: 968px) {
+            .hero { grid-template-columns: 1fr; text-align: center; gap: 2rem; }
+            .hero-content p { margin: 0 auto 2.5rem; }
+            .hero-actions { justify-content: center; }
+            .flow-container { flex-direction: column; gap: 1.5rem; }
+            .flow-connector { width: 2px; height: 30px; margin: -5px 0; }
+            .flow-connector::after { linear-gradient(180deg, transparent, var(--cyan), transparent); }
+            .preview-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .snapshot-grid { grid-template-columns: 1fr; }
+            .testimonials-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .cta-card h2 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mesh-bg"></div>
+    <div class="aurora"></div>
+
+    <div class="navbar-wrapper">
+        <nav class="navbar">
+            <a href="#" class="logo">
+                <i data-lucide="sparkles" style="color: var(--cyan)"></i> FutureMe
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+                <li><a href="#preview">Interface</a></li>
+                <li><a href="#testimonials">Testimonials</a></li>
+            </ul>
+            <a href="#preview" class="btn btn-primary" style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">Launch App</a>
+        </nav>
+    </div>
+
+    <section class="container hero">
+        <div class="hero-content">
+            <h1>Meet Your <span class="gradient-text">Future Self.</span></h1>
+            <p>An AI-powered future self coach that transforms your goals, habits, fears, and dreams into personalized guidance from the version of you who already made it.</p>
+            <div class="hero-actions">
+                <a href="#preview" class="btn btn-primary">Start Conversation <i data-lucide="arrow-right"></i></a>
+                <a href="#preview" class="btn btn-secondary">See Example</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="sphere-container">
+                <div class="sphere-core"></div>
+                <div class="sphere-orbit">
+                    <div class="floating-node" style="top: 10%; left: 15%;"></div>
+                </div>
+                <div class="sphere-orbit-2">
+                    <div class="floating-node" style="bottom: 20%; right: 10%; background: var(--purple); box-shadow: 0 0 15px var(--purple);"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="container flow-section">
+        <h2 class="section-title">The Generation Protocol</h2>
+        <div class="flow-container">
+            <div class="flow-step">
+                <div class="flow-icon"><i data-lucide="user"></i></div>
+                <h3>You Today</h3>
+                <p>Input current metrics, aspirations, and barriers.</p>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-icon"><i data-lucide="cpu"></i></div>
+                <h3>AI Analysis</h3>
+                <p>Deep processing of behavioural projections.</p>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-icon"><i data-lucide="sparkles"></i></div>
+                <h3>Synthesis</h3>
+                <p>Generating the 5-year optimized future persona.</p>
+            </div>
+            <div class="flow-connector"></div>
+            <div class="flow-step">
+                <div class="flow-icon"><i data-lucide="message-square"></i></div>
+                <h3>Guidance</h3>
+                <p>Open direct real-time cognitive conversation.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="preview" class="container">
+        <h2 class="section-title" style="text-align: center;">Experience the Alignment</h2>
+        <div class="preview-grid">
+            
+            <div class="preview-card" id="interactive-panel">
+                <!-- FORM CONTAINER -->
+                <div id="form-container" style="display: flex; flex-direction: column;">
+                    <div id="form-error" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1.5rem; display: none; color: #FCA5A5; font-size: 0.9rem; line-height: 1.4;">
+                        <!-- Validation errors display here -->
+                    </div>
+
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="name" placeholder=" " value="Alex Rivera">
+                        <label class="form-label">Name</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" class="form-input" id="age" placeholder=" " value="26">
+                        <label class="form-label">Current Age</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="goal" placeholder=" " value="Build an independent software product studio">
+                        <label class="form-label">Biggest Goal</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="fear" placeholder=" " value="Spending years working on things that don't scale">
+                        <label class="form-label">Biggest Fear</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="habits" placeholder=" " value="Coding 2 hours daily, irregular sleep layout">
+                        <label class="form-label">Current Habits</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="dream" placeholder=" " value="Complete geographic freedom and creative autonomy">
+                        <label class="form-label">Dream Life in 5 Years</label>
+                    </div>
+                    <!-- Additional inputs requested -->
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="challenges" placeholder=" " value="Finding enough distraction-free time, lack of structured discipline">
+                        <label class="form-label">Current Challenges</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" class="form-input" id="mood" placeholder=" " value="Determined but tired">
+                        <label class="form-label">Current Mood (Optional)</label>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="triggerTimelineSimulation()">Simulate Quantum Timeline</button>
+                </div>
+
+                <!-- RESULTS CONTAINER (Hidden by default) -->
+                <div id="results-container" style="display: none; height: 100%; flex-direction: column; gap: 1.25rem;">
+                    <!-- Tab buttons -->
+                    <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 1rem;">
+                        <button class="tab-btn active" data-tab="letter">Future Letter</button>
+                        <button class="tab-btn" data-tab="profile">Future Profile</button>
+                        <button class="tab-btn" data-tab="share">Share Card</button>
+                    </div>
+
+                    <!-- Tab panels -->
+                    <div id="tab-panels" style="flex-grow: 1; max-height: 420px; overflow-y: auto; padding-right: 0.5rem;">
+                        <!-- Panel: Letter -->
+                        <div id="panel-letter" class="tab-panel active" style="line-height: 1.6; font-size: 0.95rem; white-space: pre-line; color: var(--text-secondary);">
+                            <!-- Dynamic Letter Content -->
+                        </div>
+
+                        <!-- Panel: Profile -->
+                        <div id="panel-profile" class="tab-panel" style="display: flex; flex-direction: column; gap: 1rem;">
+                            <!-- Dynamic Profile Content -->
+                            <div style="display: flex; flex-direction: column; gap: 0.85rem; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 1rem; padding: 1.25rem;">
+                                <div>
+                                    <div style="font-size: 0.75rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.05em;">Future Career</div>
+                                    <div id="prof-career" style="font-weight: 600; font-size: 1.05rem; margin-top: 0.25rem;">Founder</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.75rem; color: var(--purple); text-transform: uppercase; letter-spacing: 0.05em;">Key Achievement</div>
+                                    <div id="prof-achievement" style="font-weight: 500; font-size: 0.95rem; margin-top: 0.25rem;">Successfully scaled...</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.75rem; color: var(--blue); text-transform: uppercase; letter-spacing: 0.05em;">Daily Routine (2031)</div>
+                                    <div id="prof-routine" style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 0.25rem; line-height: 1.5;">Routine summary...</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.75rem; color: var(--indigo); text-transform: uppercase; letter-spacing: 0.05em;">Personal Directive</div>
+                                    <div id="prof-message" style="font-size: 0.95rem; font-style: italic; color: white; margin-top: 0.25rem;">Directive...</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel: Share -->
+                        <div id="panel-share" class="tab-panel">
+                            <!-- Share card mockup -->
+                            <div id="share-card-element" style="background: linear-gradient(135deg, rgba(26, 34, 52, 0.8), rgba(18, 24, 38, 0.8)); border: 1px dashed var(--cyan); border-radius: 1rem; padding: 2rem 1.5rem; text-align: center; margin-bottom: 1.25rem; position: relative;">
+                                <div style="font-size: 0.75rem; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 0.75rem;">Timeline Projection Variant</div>
+                                <h4 id="share-name" style="font-size: 1.4rem; font-weight: 700; margin-bottom: 0.25rem; background: var(--gradient-main); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Alex Rivera</h4>
+                                <p id="share-identity" style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">SaaS Founder (2031)</p>
+                                <div style="font-style: italic; color: white; font-size: 1rem; line-height: 1.5; padding: 0 1rem; position: relative; max-width: 90%; margin: 0 auto;">
+                                    <span style="font-size: 2.5rem; position: absolute; top: -1.8rem; left: -0.5rem; opacity: 0.15; font-family: Georgia, serif;">&ldquo;</span>
+                                    <span id="share-quote">Build systems. Stop trading hours for dollars.</span>
+                                    <span style="font-size: 2.5rem; position: absolute; bottom: -2.3rem; right: -0.5rem; opacity: 0.15; font-family: Georgia, serif;">&rdquo;</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 0.75rem; justify-content: center;">
+                                <button id="copy-btn" class="btn btn-secondary" style="padding: 0.6rem 1.2rem; font-size: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="copy" size="14"></i> Copy Share Text</button>
+                                <button id="download-btn" class="btn btn-secondary" style="padding: 0.6rem 1.2rem; font-size: 0.85rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="download" size="14"></i> Download Letter</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reset button -->
+                    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+                        <span id="reset-error-msg" style="color: #EF4444; font-size: 0.8rem; max-width: 60%; display: none;"></span>
+                        <button id="reset-timeline-btn" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem; border-radius: 0.5rem; border-color: rgba(239, 68, 68, 0.2); color: #FCA5A5; display: flex; align-items: center; gap: 0.4rem;"><i data-lucide="refresh-cw" size="14"></i> Reset Timeline</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-card">
+                <div class="chat-header">
+                    <div class="chat-status" id="chat-status-indicator" style="background: #A0AEC0; box-shadow: 0 0 10px #A0AEC0;"></div>
+                    <div style="font-weight: 600; font-size: 0.9rem;" id="chat-title-label">Future You (Offline)</div>
+                </div>
+                <div class="chat-messages" id="chat-box">
+                    <div class="message system" id="chat-initial-system-msg">
+                        <div class="message-avatar"><i data-lucide="bot" size="16"></i></div>
+                        <div class="message-content">Initial connection established. Establishing temporal neural framework...</div>
+                    </div>
+                </div>
+                <!-- Chat input form added inside layout -->
+                <form id="chat-form" style="padding: 0.75rem; border-top: 1px solid rgba(255,255,255,0.05); display: flex; gap: 0.5rem; background: rgba(0,0,0,0.2);">
+                    <input type="text" id="chat-input" placeholder="Connection offline. Establish timeline to chat..." style="flex-grow: 1; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 0.75rem; padding: 0.75rem; color: white; outline: none; font-size: 0.9rem;" disabled>
+                    <button type="submit" id="chat-send-btn" class="btn btn-primary" style="padding: 0.75rem 1.2rem; border-radius: 0.75rem; box-shadow: none; display: flex; align-items: center; justify-content: center;" disabled><i data-lucide="send" size="16"></i></button>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="features" class="container">
+        <h2 class="section-title" style="text-align: center;">Advanced Hyper-Coaching Capabilities</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="activity"></i></div>
+                <h3>Future Self Simulation</h3>
+                <p>Contextualize multi-vector life pathways based on current microscopic daily habits and compound choices.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="compass"></i></div>
+                <h3>Personalized Coaching</h3>
+                <p>Objective, zero-bias behavioral intervention designed explicitly to pull you directly toward targeted vectors.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="bar-chart-2"></i></div>
+                <h3>Habit Analysis</h3>
+                <p>Algorithmic calculation parsing standard compound interest effects of minor behavioral patterns over a decade.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="target"></i></div>
+                <h3>Goal Mapping</h3>
+                <p>Reverse-engineered micro-steps mapped linearly backward from the success point directly to your current calendar day.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="heart"></i></div>
+                <h3>Emotional Reflection</h3>
+                <p>Deep-layer mental simulation designed to isolate anxiety, impostor syndrome, and systemic psychological friction.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="mail"></i></div>
+                <h3>Future Letter Generation</h3>
+                <p>Dynamically adjusted scheduled updates sent from your projected state containing hyper-targeted warnings.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Projected Alignment State Section - Connected Dynamically -->
+    <section class="container">
+        <h2 class="section-title" style="text-align: center;">Projected Alignment State</h2>
+        <div class="snapshot-container">
+            <div class="snapshot-card">
+                <div class="snapshot-header">
+                    <div>
+                        <h3 id="snapshot-title" style="font-size: 1.4rem; font-weight:600;">Vector Core: Alex Rivera</h3>
+                        <p id="snapshot-variant" style="color: var(--text-secondary); font-size: 0.85rem;">Timeline Variant #4B1-Optimized</p>
+                    </div>
+                    <span id="snapshot-stability" style="background: rgba(6, 182, 212, 0.1); color: var(--cyan); padding: 0.4rem 1rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600;">94.2% Stability</span>
+                </div>
+                <div class="snapshot-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Future Age</div>
+                        <div id="snapshot-age" class="stat-value">31</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Future Career</div>
+                        <div id="snapshot-career" class="stat-value" style="font-size: 1.15rem; margin-top: 0.5rem; color: var(--cyan); line-height: 1.4;">Software Product Studio Founder</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Confidence Metrics</div>
+                        <div id="snapshot-confidence" class="stat-value">Optimal</div>
+                        <div class="progress-bar-wrapper"><div id="snapshot-progress" class="progress-bar-fill" data-width="95%"></div></div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Primary Kinetic Habit</div>
+                        <div id="snapshot-habit" class="stat-value" style="font-size: 1.15rem; margin-top: 0.5rem; color: var(--purple); line-height: 1.4;">Coding 2 hours daily</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="container">
+        <h2 class="section-title" style="text-align: center;">Validated Manifestations</h2>
+        <div class="testimonials-grid">
+            <div class="testimonial-card">
+                <div>
+                    <div class="stars">★★★★★</div>
+                    <p class="testimonial-text">"Talking to myself from 2030 completely eliminated my anxiety about building my company. The level of specificity about my bad habits was shocking."</p>
+                </div>
+                <div class="profile">
+                    <div class="avatar" style="background: linear-gradient(135deg, var(--blue), var(--indigo))">ME</div>
+                    <div class="profile-info">
+                        <h4>Marcus Chen</h4>
+                        <p>SaaS Founder</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div>
+                    <div class="stars">★★★★★</div>
+                    <p class="testimonial-text">"FutureMe gave me the direct confirmation I needed to leave a toxic corporate design track. Six months later, my creative studio is thriving."</p>
+                </div>
+                <div class="profile">
+                    <div class="avatar" style="background: linear-gradient(135deg, var(--purple), var(--cyan))">SK</div>
+                    <div class="profile-info">
+                        <h4>Sarah K.</h4>
+                        <p>Creative Director</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div>
+                    <div class="stars">★★★★★</div>
+                    <p class="testimonial-text">"The reverse-engineered goal system mapping layout helped me change my chaotic micro-routines instantly. Highly recommended."</p>
+                </div>
+                <div class="profile">
+                    <div class="avatar" style="background: linear-gradient(135deg, var(--cyan), var(--blue))">DB</div>
+                    <div class="profile-info">
+                        <h4>David B.</h4>
+                        <p>Systems Architect</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container cta-section">
+        <div class="cta-card">
+            <h2>Your future self already knows the answer.</h2>
+            <p>Break the paradigm of decision paralysis. Start the conversation today.</p>
+            <a href="#preview" class="btn btn-primary" style="padding: 1.2rem 2.5rem; font-size: 1.1rem; box-shadow: 0 10px 40px rgba(168, 85, 247, 0.4);">Talk To FutureMe</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="logo" style="font-size: 1rem;">
+                <i data-lucide="sparkles" size="16" style="color: var(--cyan)"></i> FutureMe &copy; 2026
+            </div>
+            <div class="footer-copyright">Engineered for architectural consciousness alignment.</div>
+            <ul class="footer-links">
+                <li><a href="#">Privacy</a></li>
+                <li><a href="#">Terms</a></li>
+                <li><a href="#">Security Protocol</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- LOADING SCREEN OVERLAY -->
+    <div id="loading-screen" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(11, 15, 25, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 2000; align-items: center; justify-content: center; flex-direction: column;">
+        <div style="text-align: center; max-width: 400px; width: 90%; padding: 2rem;">
+            <div class="sphere-container" style="width: 180px; height: 180px; margin: 0 auto 2.5rem; position: relative;">
+                <div class="sphere-core" style="filter: blur(25px); background: var(--gradient-main);"></div>
+                <div class="sphere-orbit" style="animation: spin 3s linear infinite;">
+                    <div class="floating-node" style="top: 10%; left: 15%;"></div>
+                </div>
+                <div class="sphere-orbit-2" style="animation: spin 5s linear infinite reverse;">
+                    <div class="floating-node" style="bottom: 20%; right: 10%; background: var(--purple); box-shadow: 0 0 15px var(--purple);"></div>
+                </div>
+            </div>
+            <h3 id="loading-stage" class="gradient-text" style="font-size: 1.6rem; font-weight: 700; margin-bottom: 1.25rem;">Analyzing Habits...</h3>
+            <div class="progress-bar-wrapper" style="width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 9999px; overflow: hidden; margin-bottom: 1rem;">
+                <div id="loading-progress" class="progress-bar-fill" style="width: 0%; height: 100%; transition: width 0.4s ease; background: var(--gradient-main);"></div>
+            </div>
+            <p id="loading-subtext" style="color: var(--text-secondary); font-size: 0.85rem; font-style: italic;">Calibrating temporal neural framework...</p>
+        </div>
+    </div>
+
+    <!-- Client-side SPA Scripts -->
+    <script src="/app.js"></script>
+</body>
+</html>
